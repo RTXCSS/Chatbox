@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Sign Up</title>
+</head>
+<body>
+    <h1>Sign Up</h1>
+    <form id="registerForm">
+        <input type="text" id="username" placeholder="Username" required /><br />
+        <input type="email" id="email" placeholder="Email" required /><br />
+        <input type="password" id="password" placeholder="Password" required /><br />
+        <button type="submit">Register</button>
+    </form>
+    <p id="responseMsg"></p>
+    <script>
+        const form = document.getElementById('registerForm');
+        const responseMsg = document.getElementById('responseMsg');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                username: form.username.value,
+                email: form.email.value,
+                password: form.password.value
+            };
+            try {
+                const res = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    responseMsg.style.color = 'green';
+                    responseMsg.textContent = 'Registered! Redirecting to chat...';
+                    setTimeout(() => window.location.href = '/chat.html', 1500);
+                } else {
+                    responseMsg.style.color = 'red';
+                    responseMsg.textContent = result.message || 'Registration failed';
+                }
+            } catch {
+                responseMsg.style.color = 'red';
+                responseMsg.textContent = 'Server error';
+            }
+        });
+    </script>
+</body>
+</html>
